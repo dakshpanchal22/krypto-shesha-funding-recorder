@@ -1,0 +1,12 @@
+{
+  "stats": {},
+  "updated_at": "2026-12-16T06:27:25Z",
+  "weights": {
+    "book_imbalance": 0.166667,
+    "cross_venue_basis": 0.166667,
+    "funding_divergence": 0.166667,
+    "liquidation_flow": 0.166667,
+    "open_interest_change": 0.166667,
+    "price_structure": 0.166667
+  }
+}
