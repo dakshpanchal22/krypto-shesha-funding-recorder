@@ -4,6 +4,11 @@ name: recorder
 # Delta publishes no funding history at all: a minute not recorded is a minute no venue
 # will ever publish again. Public repo, so Actions minutes are free and nothing here can
 # bill. No keys, no orders, no positions.
+#
+# The second job is the decision cycle: the same public data, the six signals, the risk
+# layer and the paper journal, run from decide.py. It runs on the quarter hour rather than
+# every five minutes so the journal does not fill the repo with near-identical lines. Both
+# jobs are read-only against the venues and write only to data/ in this repo.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -33,5 +38,33 @@ jobs:
             echo "no change this run"
           else
             git commit -m "sample $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git pull --rebase --autostash
+            git push
+          fi
+
+  decide:
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decide
+        run: |
+          minute=$(date -u +%M)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ $((10#$minute % 15)) -eq 0 ]; then
+            python3 decide.py
+          else
+            echo "minute $minute is not a quarter-hour slot: no decision this run"
+          fi
+      - name: Commit
+        run: |
+          git config user.name "recorder"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "no change this run"
+          else
+            git commit -m "decide $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git pull --rebase --autostash
             git push
           fi
