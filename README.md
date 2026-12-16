@@ -38,6 +38,41 @@ other side of zero from the inverse pair, which is how a reference median of -0.
 produced for two venues that were both at +1.0 bp on the matching contract. Bitget is
 absent because its coin-margined BTCUSD contract has been delisted.
 
+## The decision cycle
+
+`decide.py` runs as a second job in the same workflow, on the quarter hour rather than
+every five minutes so the journal does not fill the repo with near-identical lines. It
+reads the same public endpoints, scores six signals into -1..+1, weights them, applies the
+risk layer and writes down what it decided. It places nothing: there is no key, no order
+endpoint and no account access anywhere in this repository.
+
+`data/decisions.jsonl` one line per cycle: time, decision, composite, threshold, entry,
+stop, target, size, the reason in words, and the score of each input. The public dashboard
+reads this shape.
+
+`data/fills.jsonl` one line per paper open and per paper close, with realised R after the
+12.03 bp taker round trip measured on this venue.
+
+`data/state.json` equity, peak equity, day P&L and the open paper position. It is committed,
+so a position opened in one runner is still open in the next.
+
+`data/weights.json` signal weights earned from realised outcomes, with the evidence behind
+each. At n = 0 every signal is equal; a signal that keeps arguing the wrong way loses
+weight, and no signal can be talked back up by liking the story.
+
+Rules the file enforces, and why:
+
+- Size comes from the stop distance, never a lot count. 0.5% of equity at risk per position.
+- A 2% daily loss limit ends the day and a 5% drawdown below peak halves the risk budget.
+  Flat is a position.
+- A new entry needs a fresh crossing of the 0.30 threshold and a 30-minute cooldown after a
+  close. Without both, the engine re-enters the same move every cycle it disagrees with
+  itself, which is churn and pays the round trip for nothing.
+- HOLD is its own record. An open position is not a new decision, and the journal does not
+  pretend the engine is flat.
+- Every exit is attributed: gross, cost, net and R. A paper fill that ignores the round trip
+  flatters every result.
+
 ## Reading it
 
 A row with an error is a missed sample, not a zero. Count the holes; never fill them.
