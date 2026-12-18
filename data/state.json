@@ -1,10 +1,10 @@
 {
-  "day": "2026-12-17",
+  "day": "2026-12-18",
   "day_pnl": 0.0,
   "equity": 100000.0,
   "last_close_ts": 0.0,
-  "last_composite": 0.0215,
+  "last_composite": 0.1838,
   "peak_equity": 100000.0,
   "position": null,
-  "updated_at": "2026-12-17T16:30:06Z"
+  "updated_at": "2026-12-18T00:00:41Z"
 }
